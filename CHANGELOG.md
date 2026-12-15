@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-16
+
+### Added
+- Plugin icon for Claude and Codex.
+
 ## 1.1.1 - 2026-12-16
 
 ### Fixed

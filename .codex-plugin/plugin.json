@@ -1,6 +1,6 @@
 {
   "name": "klenvo",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop.",
   "author": {
     "name": "Klenvo"
@@ -20,6 +20,9 @@
     "displayName": "Klenvo",
     "shortDescription": "Zero-AI-fingerprint design & code guardrails",
     "developerName": "Klenvo",
-    "category": "Developer Tools"
+    "category": "Developer Tools",
+    "brandColor": "#2A5BF3",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

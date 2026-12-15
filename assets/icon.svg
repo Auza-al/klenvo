@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Klenvo</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1128"/><stop offset=".55" stop-color="#14153F"/><stop offset="1" stop-color="#20145A"/></linearGradient>
+    <linearGradient id="stemTop" gradientUnits="userSpaceOnUse" x1="440" y1="190" x2="215" y2="580"><stop offset="0" stop-color="#2F86E8"/><stop offset=".35" stop-color="#2A5BF3"/><stop offset=".7" stop-color="#2F35DC"/><stop offset="1" stop-color="#3D16B6"/></linearGradient>
+    <radialGradient id="stemTopGlow" gradientUnits="userSpaceOnUse" cx="165" cy="200" r="230"><stop offset="0" stop-color="#A79BF8"/><stop offset="1" stop-color="#7A6CF6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="stemLow" gradientUnits="userSpaceOnUse" x1="190" y1="1000" x2="480" y2="800"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#E4F0FE"/><stop offset="1" stop-color="#7DF0F5"/></linearGradient>
+    <linearGradient id="stemLowShade" gradientUnits="userSpaceOnUse" x1="345" y1="735" x2="285" y2="845"><stop offset="0" stop-color="#7F93F2"/><stop offset=".45" stop-color="#A9B8FB" stop-opacity=".75"/><stop offset="1" stop-color="#C9D3FD" stop-opacity="0"/></linearGradient>
+    <linearGradient id="armLow" gradientUnits="userSpaceOnUse" x1="200" y1="590" x2="900" y2="920"><stop offset="0" stop-color="#F3D9FC"/><stop offset=".14" stop-color="#B9B0FA"/><stop offset=".32" stop-color="#6C63F8"/><stop offset=".5" stop-color="#4038FB"/><stop offset=".7" stop-color="#4A55FB"/><stop offset="1" stop-color="#6F8CFD"/></linearGradient>
+    <linearGradient id="armLowBlue" gradientUnits="userSpaceOnUse" x1="800" y1="640" x2="690" y2="830"><stop offset="0" stop-color="#2E90F2"/><stop offset=".5" stop-color="#2A6CF8" stop-opacity=".9"/><stop offset="1" stop-color="#3A48FB" stop-opacity="0"/></linearGradient>
+    <linearGradient id="armLowEnd" gradientUnits="userSpaceOnUse" x1="970" y1="820" x2="770" y2="1000"><stop offset="0" stop-color="#7FB0FE"/><stop offset=".5" stop-color="#7C86FB"/><stop offset="1" stop-color="#A48CF5"/></linearGradient>
+    <linearGradient id="armLowEndFade" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="800" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="endMask"><rect x="500" y="700" width="600" height="400" fill="url(#armLowEndFade)"/></mask>
+    <linearGradient id="armUp" gradientUnits="userSpaceOnUse" x1="250" y1="650" x2="900" y2="280"><stop offset="0" stop-color="#E3CCFB"/><stop offset=".16" stop-color="#B0A9FB"/><stop offset=".34" stop-color="#7FA0FB"/><stop offset=".47" stop-color="#2F9DF6"/><stop offset=".64" stop-color="#22C6F1"/><stop offset=".84" stop-color="#4FE3F6"/><stop offset="1" stop-color="#8DF0F8"/></linearGradient>
+    <linearGradient id="armUpEnd" gradientUnits="userSpaceOnUse" x1="790" y1="430" x2="950" y2="290"><stop offset="0" stop-color="#7BEBF6"/><stop offset=".5" stop-color="#B9F6FA"/><stop offset="1" stop-color="#FBFDFF"/></linearGradient>
+    <linearGradient id="star" gradientUnits="userSpaceOnUse" x1="470" y1="680" x2="600" y2="520"><stop offset="0" stop-color="#F1E6FF"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DFFCF8"/></linearGradient>
+    <clipPath id="armUpClip"><path id="armUpShape" d="M165 538Q196 586 262 585Q312 583 348 553L778 190Q803 169 826 191L993 364Q1012 385 989 402L712 600L520 730L215 655Q170 610 165 538Z"/></clipPath>
+    <clipPath id="armLowClip"><path id="armLowShape" d="M165 538Q170 618 222 652L776 1012Q803 1030 826 1007L993 828Q1012 807 988 791L712 600L520 520L348 553Q312 583 262 585Q196 586 165 538Z"/></clipPath>
+    <linearGradient id="upFade" gradientUnits="userSpaceOnUse" x1="545" y1="585" x2="515" y2="690"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="upMask"><rect x="100" y="100" width="1000" height="700" fill="url(#upFade)"/></mask>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(95 82) scale(.715)">
+    <path d="M165 210Q165 178 197 178H450Q482 178 482 210V440L348 553Q312 583 262 585Q196 586 165 538Z" fill="url(#stemTop)"/>
+    <path d="M165 210Q165 178 197 178H450Q482 178 482 210V440L348 553Q312 583 262 585Q196 586 165 538Z" fill="url(#stemTopGlow)"/>
+    <path d="M222 652L482 821V993Q482 1025 450 1025H197Q165 1025 165 993V750Q167 690 222 652Z" fill="url(#stemLow)"/>
+    <path d="M222 652L482 821V993Q482 1025 450 1025H197Q165 1025 165 993V750Q167 690 222 652Z" fill="url(#stemLowShade)"/>
+    <g clip-path="url(#armLowClip)">
+      <rect x="100" y="500" width="950" height="560" fill="url(#armLow)"/>
+      <rect x="500" y="500" width="550" height="560" fill="url(#armLowBlue)"/>
+      <path d="M1010 808L600 838V1060H1010Z" fill="url(#armLowEnd)" mask="url(#endMask)"/>
+    </g>
+    <g mask="url(#upMask)"><g clip-path="url(#armUpClip)">
+      <rect x="100" y="150" width="950" height="650" fill="url(#armUp)"/>
+      <path d="M800 150H1050V560H800Z" fill="url(#armUpEnd)"/>
+    </g></g>
+    <path d="M545 466Q566 584 666 605Q566 626 545 744Q524 626 424 605Q524 584 545 466Z" fill="url(#star)" stroke="url(#star)" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</svg>
