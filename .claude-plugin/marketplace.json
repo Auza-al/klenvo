@@ -1,0 +1,15 @@
+{
+  "name": "klenvo-marketplace",
+  "description": "Design and engineering guardrails for AI coding agents.",
+  "owner": {
+    "name": "Klenvo"
+  },
+  "plugins": [
+    {
+      "name": "klenvo",
+      "source": "./",
+      "category": "Developer Tools",
+      "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop."
+    }
+  ]
+}

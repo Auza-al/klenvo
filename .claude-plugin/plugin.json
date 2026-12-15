@@ -1,0 +1,22 @@
+{
+  "name": "klenvo",
+  "version": "1.1.0",
+  "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop.",
+  "author": {
+    "name": "Klenvo"
+  },
+  "homepage": "https://github.com/Auza-al/klenvo",
+  "repository": "https://github.com/Auza-al/klenvo",
+  "license": "MIT",
+  "keywords": [
+    "developer-tools",
+    "design-system",
+    "ui-ux",
+    "linter",
+    "code-quality",
+    "anti-slop",
+    "architecture"
+  ],
+  "skills": "./skills",
+  "commands": "./commands"
+}

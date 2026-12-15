@@ -1,0 +1,24 @@
+{
+  "name": "klenvo-marketplace",
+  "interface": {
+    "displayName": "Klenvo"
+  },
+  "owner": {
+    "name": "Klenvo"
+  },
+  "plugins": [
+    {
+      "name": "klenvo",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools",
+      "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop."
+    }
+  ]
+}

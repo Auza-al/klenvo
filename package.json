@@ -1,0 +1,24 @@
+{
+  "name": "klenvo",
+  "version": "1.1.0",
+  "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop.",
+  "author": "Klenvo",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "audit": "node hooks/audit-slop.mjs --strict .",
+    "fix": "node hooks/audit-slop.mjs --fix .",
+    "score": "node hooks/audit-slop.mjs --score ."
+  },
+  "keywords": [
+    "ai-guardrails",
+    "claude-plugin",
+    "codex-plugin",
+    "anti-slop",
+    "linter"
+  ],
+  "license": "MIT"
+}
