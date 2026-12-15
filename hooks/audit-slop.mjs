@@ -146,6 +146,32 @@ function testCustomRule(rule, text) {
   }
 }
 
+const SECRET_NAME =
+  "(api[_-]?key|secret[_-]?key|client[_-]?secret|jwt[_-]?secret|private[_-]?key|access[_-]?token|auth[_-]?token|password)";
+// Also covers quoted JSON keys and TypeScript annotations: apiKey: string = "..."
+const QUOTED_SECRET = new RegExp(SECRET_NAME + "[\"']?\\s*(?::\\s*string\\s*)?[:=]\\s*[\"']([A-Za-z0-9_\\-./+=]{12,})[\"']", "gi");
+const UNQUOTED_SECRET = new RegExp(
+  "^[ \\t]*(?:export[ \\t]+)?[\\w-]*" + SECRET_NAME + "[ \\t]*[:=][ \\t]*([A-Za-z0-9_\\-./+=]{12,})[ \\t]*(?:#.*)?$",
+  "gim"
+);
+
+// Separates real credentials from placeholders, env variable names, paths, and translation keys
+function looksLikeSecret(name, value) {
+  if (/^(your|example|placeholder|changeme|dummy|test[_-]|xxx)/i.test(value)) return false;
+  if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(value)) return false;
+  // Base64 and JWT values: long, with mixed case and digits
+  if (/[./+=]/.test(value)) return value.length >= 24 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
+  // Without a digit, only names that are rarely used for labels or cookie names count
+  return /\d/.test(value) || /_|^password$/i.test(name);
+}
+
+function hasSecret(text, pattern, requireDigit) {
+  for (const [, name, value] of text.matchAll(pattern)) {
+    if (looksLikeSecret(name, value) && (!requireDigit || /\d/.test(value))) return true;
+  }
+  return false;
+}
+
 // True when git ignores the file. A tracked file is never reported as ignored.
 function isGitIgnored(filePath) {
   const res = spawnSync("git", ["check-ignore", "-q", "--", filePath], {
@@ -314,7 +340,7 @@ const agentName = args.find((a) => a.startsWith("--agent="))?.slice("--agent=".l
 function auditSingleFile(filePath) {
   const normalizedPath = path.resolve(filePath);
   if (!fs.existsSync(normalizedPath) || !fs.statSync(normalizedPath).isFile()) {
-    return { warnings: [], fixed: false };
+    return { warnings: [], fixed: false, skipped: true };
   }
 
   const baseName = path.basename(normalizedPath);
@@ -326,13 +352,13 @@ function auditSingleFile(filePath) {
     /\.test\.(mjs|js|ts)$/.test(baseName) ||
     /\.(png|jpg|jpeg|gif|webp|ico|svg|woff2?|ttf|eot|pdf|zip|lock|glb|gltf|fbx|obj|mp3|wav|ogg|mp4|webm)$/i.test(baseName)
   ) {
-    return { warnings: [], fixed: false };
+    return { warnings: [], fixed: false, skipped: true };
   }
 
   // Skip oversized generated bundles (> 1 MB) to guarantee sub-50ms hook latency
   const stat = fs.statSync(normalizedPath);
   if (stat.size > 1_048_576) {
-    return { warnings: [], fixed: false };
+    return { warnings: [], fixed: false, skipped: true };
   }
 
   const config = loadConfig(path.dirname(normalizedPath));
@@ -342,12 +368,12 @@ function auditSingleFile(filePath) {
   try {
     rawContent = fs.readFileSync(normalizedPath, "utf8");
   } catch {
-    return { warnings: [], fixed: false };
+    return { warnings: [], fixed: false, skipped: true };
   }
 
   // Skip binary files containing null bytes
   if (rawContent.includes("\u0000")) {
-    return { warnings: [], fixed: false };
+    return { warnings: [], fixed: false, skipped: true };
   }
 
   let fixed = false;
@@ -424,13 +450,9 @@ function auditSingleFile(filePath) {
   if (!disabledRules.has("hardcoded-secret")) {
     const isEnvFile = baseName.startsWith(".env") || /\.env$/i.test(baseName);
     const isEnvTemplate = isEnvFile && /\.(example|sample|template|dist)$/i.test(baseName);
-    const quotedSecret =
-      /(api_key|secret_key|password|jwt_secret|private_key|access_token)["']?\s*[:=]\s*["'](?!your_|example|placeholder|changeme|dummy|test_|xxx)[A-Za-z0-9_\-]{12,}["']/i;
-    // Unquoted values (.env, YAML, INI) must contain a digit, so plain words do not match
-    const unquotedSecret =
-      /^[ \t]*(?:export[ \t]+)?[\w-]*(api_key|secret_key|password|jwt_secret|private_key|access_token)[ \t]*[:=][ \t]*(?!your_|example|placeholder|changeme|dummy|test_|xxx)(?=[^\s#]*\d)[A-Za-z0-9_\-./+=]{12,}[ \t]*(?:#.*)?$/im;
     const allowsUnquoted = (isEnvFile && !isEnvTemplate) || /\.(ya?ml|ini|properties)$/i.test(baseName);
-    const found = quotedSecret.test(content) || (allowsUnquoted && unquotedSecret.test(content));
+    // Unquoted values (.env, YAML, INI) must contain a digit, so plain words do not match
+    const found = hasSecret(content, QUOTED_SECRET, false) || (allowsUnquoted && hasSecret(content, UNQUOTED_SECRET, true));
 
     // A git-ignored .env is the right place for secrets, so it is not reported
     if (found && !(isEnvFile && isGitIgnored(normalizedPath))) {
@@ -483,7 +505,7 @@ function auditSingleFile(filePath) {
     }
   }
 
-  return { warnings, fixed };
+  return { warnings, fixed, skipped: false };
 }
 
 // Agents report edits as a file path or, for apply_patch, as patch text with several files
@@ -560,21 +582,31 @@ function main() {
     const rootDir = path.resolve(targetArg || ".");
     const files = fs.statSync(rootDir).isDirectory() ? collectFilesRecursive(rootDir) : [rootDir];
     let totalFiles = 0;
+    let skippedFiles = 0;
     let totalIssues = 0;
 
     for (const f of files) {
       const res = auditSingleFile(f);
+      if (res.skipped) {
+        skippedFiles += 1;
+        continue;
+      }
       totalFiles += 1;
       totalIssues += res.warnings.length;
     }
 
-    const penalty = totalFiles > 0 ? Math.min(100, Math.round((totalIssues / totalFiles) * 25)) : 0;
+    if (totalFiles === 0) {
+      console.log(`Klenvo Cleanliness Score: not available. No files to check (${skippedFiles} skipped).`);
+      return;
+    }
+
+    const penalty = Math.min(100, Math.round((totalIssues / totalFiles) * 25));
     const score = Math.max(0, 100 - penalty);
     const grade = score >= 95 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "D";
 
     console.log(`Klenvo Cleanliness Score: ${score}/100 (Grade ${grade})`);
-    console.log(`Scanned ${totalFiles} file(s), found ${totalIssues} guardrail issue(s).`);
-    process.exit(0);
+    console.log(`Checked ${totalFiles} file(s), skipped ${skippedFiles}, found ${totalIssues} guardrail issue(s).`);
+    return;
   }
 
   if (targetArg && fs.statSync(targetArg).isDirectory()) {
@@ -582,9 +614,11 @@ function main() {
     const files = collectFilesRecursive(rootDir);
     let fixedCount = 0;
     let issueCount = 0;
+    let skippedCount = 0;
 
     for (const f of files) {
       const res = auditSingleFile(f);
+      if (res.skipped) skippedCount += 1;
       if (res.fixed) fixedCount += 1;
       issueCount += res.warnings.length;
       if (res.warnings.length > 0) {
@@ -597,7 +631,7 @@ function main() {
     console.log(
       isFix
         ? `Klenvo Batch Fix complete: ${fixedCount} file(s) updated, ${issueCount} manual issue(s) remaining.`
-        : `Klenvo Audit complete: scanned ${files.length} file(s), found ${issueCount} guardrail issue(s).`
+        : `Klenvo Audit complete: checked ${files.length - skippedCount} file(s), skipped ${skippedCount}, found ${issueCount} guardrail issue(s).`
     );
     process.exitCode = isStrict && issueCount > 0 ? 1 : 0;
     return;

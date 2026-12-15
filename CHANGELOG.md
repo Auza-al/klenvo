@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 - 2026-12-16
+
+### Fixed
+- `hardcoded-secret` detects camelCase and hyphenated names (`apiKey`, `accessToken`, `api-key`), client secrets, auth tokens, and values with dots or Base64 characters such as JWTs.
+- `hardcoded-secret` no longer reports environment variable names used as values.
+- The score and audit totals count only checked files. Skipped files, such as images and tests, no longer raise the score.
+
 ## 1.1.0 - 2026-12-16
 
 ### Added

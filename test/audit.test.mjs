@@ -345,3 +345,43 @@ test("Konfigurasi agent yang rusak tidak ditimpa dan agent lain tetap dipasang",
     assert.ok(fs.existsSync(path.join(home, ".codeium", "windsurf", "hooks.json")));
   });
 });
+
+test("Kredensial camelCase, kebab-case, dan JWT terdeteksi tanpa menandai nilai biasa", () => {
+  withTmpDir((dir) => {
+    const file = path.join(dir, "config.ts");
+    const jwt = ["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiIxMjM0In0", "c2lnbmF0dXJlMTIz"].join(".");
+    const bad = [
+      `const apiKey = "${FAKE_SECRET}";`,
+      `const apiKey: string = "${FAKE_SECRET}";`,
+      `{ accessToken: "${jwt}" }`,
+      `{ "api-key": "${FAKE_SECRET}" }`,
+      `const clientSecret = '${FAKE_SECRET}';`,
+      `const authToken = "Ab1/${FAKE_SECRET}+Zz==";`,
+      `api_key = "abcdefghijklmnop"`,
+    ];
+    for (const line of bad) assert.match(runCliStrict(file, line).stderr, /hardcoded-secret/, line);
+
+    const good = [
+      `const apiKey = process.env.API_KEY;`,
+      `const apiKeyName = { apiKey: "NEXT_PUBLIC_API_KEY_V2" };`,
+      `const labels = { accessToken: "settings.accessToken.label" };`,
+      `const cookies = { accessToken: "access-token-cookie" };`,
+      `const routes = { authToken: "/api/v1/auth/token/refresh" };`,
+      `const apiKey = "your-api-key-12345";`,
+    ];
+    for (const line of good) assert.equal(runCliStrict(file, line).status, 0, line);
+  });
+});
+
+test("Skor hanya menghitung file yang diperiksa", () => {
+  withTmpDir((dir) => {
+    for (let i = 0; i < 9; i++) fs.writeFileSync(path.join(dir, `img${i}.svg`), "<svg/>");
+    assert.match(run(["--score", dir]).stdout, /not available/);
+
+    fs.writeFileSync(path.join(dir, "Bad.tsx"), `<div className="shadow-2xl" />`);
+    const res = run(["--score", dir]);
+    assert.equal(res.status, 0);
+    assert.match(res.stdout, /75\/100/);
+    assert.match(res.stdout, /Checked 1 file\(s\), skipped 9, found 1/);
+  });
+});
