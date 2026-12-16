@@ -9,7 +9,7 @@
       "name": "klenvo",
       "source": "./",
       "category": "Developer Tools",
-      "description": "Zero-dependency polyglot design & engineering guardrails that eliminate AI slop."
+      "description": "Checks each code edit for generic AI design patterns, hardcoded secrets, and common engineering mistakes. Runs locally with Node.js."
     }
   ]
 }

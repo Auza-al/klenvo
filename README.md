@@ -2,7 +2,38 @@
 
 Klenvo gives AI coding agents real-time design and software engineering guardrails across Web, Mobile, Desktop, Backend, GameDev, 3D, Embedded IoT, Fintech, Data, Web3, and DevOps workflows. Eliminate AI visual fingerprints, enforce grounded neutral surfaces, apply tabular numeric alignment, separate architectural layers, and write domain-accurate copy without generic LLM clichés. Automatically detect N+1 database queries inside loops, swallowed error handlers, hardcoded credentials, floating-point monetary arithmetic, microcontroller heap allocations, and per-frame game loop bottlenecks, with zero manual configuration required.
 
-All code audits, pattern replacements, and repository scoring execute locally on Node.js with zero external dependencies. No source code, prompts, or repository telemetry are ever transmitted to external servers.
+Audits, fixes, and scores run locally on Node.js with no external dependencies. Klenvo makes no network requests and collects no telemetry. See [What Klenvo Runs and Stores](#what-klenvo-runs-and-stores).
+
+## Examples
+
+Ask your agent:
+
+- **Build with the guardrails:** "Build a pricing page for my accounting app." The agent follows the Klenvo skill and receives an alert if an edit adds a default purple gradient, placeholder copy, or a heavy shadow.
+- **Audit a project:** `/klenvo:audit`, or "Run the Klenvo audit on `src/` and fix the issues it reports."
+- **Check a score:** `/klenvo:score`, or "What is the Klenvo score of this repository, and what should I improve first?"
+- **Check payment code:** "Review `payments.ts` with Klenvo." It reports floating-point money fields and hardcoded credentials.
+
+An alert looks like this:
+
+```text
+Klenvo Guardrail Alert in src/Hero.tsx:
+  - [heavy-elevation] Heavy AI-template shadow/glassmorphism detected. Use crisp 1px borders or subtle shadow-xs.
+```
+
+## What Klenvo Runs and Stores
+
+**After each file edit**, the plugin hook runs `hooks/audit-slop.mjs` with Node.js. The script:
+
+- Reads the edited file and the nearest `.klenvorc.json` in its folder or a parent folder.
+- Runs `git check-ignore` only when it finds a possible credential in an `.env` file, to see whether Git ignores that file.
+- Writes a small counter file, `klenvo-loop-<hash>.json`, to the system temporary folder. It holds a count and a time, and it stops repeated alerts for the same file.
+- Returns the file path and the rule messages to your agent. A credential alert never includes the credential.
+
+The hook does not change your files. Files change only when you run `--fix` or `/klenvo:fix`, or when your agent edits them in response to an alert.
+
+**The optional installer** (`scripts/install.mjs`) runs only when you start it. It copies files to `~/.klenvo`, `~/.agents/skills/klenvo`, `~/.claude/skills/klenvo`, and `~/.claude/commands/klenvo`, and adds one hook entry to the settings of each supported agent it finds (Cursor, Gemini CLI, GitHub Copilot CLI, and Windsurf).
+
+**Privacy:** Klenvo sends no data to its developer or any other server. Your agent handles the alerts under its own privacy policy.
 
 ## Supported Agents
 
@@ -76,7 +107,7 @@ Run the audit from a pre-commit hook or CI. It exits with code 1 when it finds i
 node ~/.klenvo/bin/audit-slop.mjs --strict .
 ```
 
-## Zero-Config Autonomous Domain Detection
+## Automatic Domain Detection
 
 Klenvo automatically detects your project domain from file extensions and code patterns without requiring `.klenvorc.json`:
 * **`fintech`**: Flags floating-point types on monetary fields (`amount`, `price`, `balance`) and reminds mutation endpoints to enforce `Idempotency-Key`.
@@ -119,6 +150,18 @@ An optional `.klenvorc.json` in the project root (or any parent folder) changes 
 ```
 
 A custom rule that is invalid or runs longer than 100 ms is skipped for that run.
+
+## Troubleshooting
+
+- **No alerts appear:** Check that `node --version` prints 20 or newer, then restart your agent. In Codex, review and trust the hook first.
+- **Alerts stop for one file:** After two alerts for the same file, Klenvo stays quiet until 60 seconds pass without another one.
+- **An alert is wrong:** Add `klenvo-ignore` to the line, or turn the rule off in `.klenvorc.json`. Klenvo matches text patterns, so false positives and missed issues are possible.
+- **`--fix` changed a brand color:** Restore the file from Git, then protect the line with `klenvo-ignore`. Commit your work before you run `--fix`.
+- **A file is never checked:** Klenvo skips images, fonts, test files, lockfiles, binary files, and files over 1 MB.
+
+## Support
+
+Report bugs, false positives, and security concerns in [GitHub Issues](https://github.com/Auza-al/klenvo/issues). Do not include real credentials.
 
 ## CLI Usage
 

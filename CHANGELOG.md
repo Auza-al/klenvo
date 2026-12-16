@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 - 2026-12-16
+
+### Changed
+- The README lists what Klenvo runs, reads, and stores, with examples, troubleshooting, and a support link.
+- The skill tells the agent to report Klenvo changes and to ask when a flagged value may be intentional.
+- `/klenvo:fix` checks for uncommitted changes before it edits files.
+
 ## 1.1.2 - 2026-12-16
 
 ### Added

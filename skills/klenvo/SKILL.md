@@ -1,20 +1,20 @@
 ---
 name: klenvo
-description: Enforces zero-dependency polyglot design and software engineering guardrails that eliminate AI slop across Web, Mobile, Desktop, Backend, GameDev, 3D, Embedded IoT, Fintech, Data, Web3, and DevOps workflows. Automatically activates whenever building websites, dashboards, mobile apps, APIs, databases, or system code.
+description: Design and engineering guardrails for UI, backend, database, game, embedded, payment, data, smart contract, and infrastructure code. Use when creating or changing such code, when a Klenvo Guardrail Alert appears, or when the user asks for a Klenvo audit, fix, or score.
 ---
 
 # Klenvo — Zero-AI-Fingerprint Design & Engineering Guardrails
 
 Klenvo eliminates generic "AI slop" in both visual interfaces and software architecture, replacing LLM clichés with human-crafted precision, clean separation of concerns, and domain-authentic execution.
 
-## Zero-Prompt Autonomous Operation
-- **Never Ask the User to Configure Klenvo:** Users never need to mention "Klenvo", "presets", or `.klenvorc.json`.
-- **Silent Context Inference:** Automatically infer the project domain from the user's natural request (e.g., "build a 3D game" -> GameDev rules; "build a payment API" -> Fintech rules; "ESP32 sensor" -> IoT rules; "Dockerfile" -> DevOps rules; "Solidity contract" -> Web3 rules) and apply the corresponding guardrails silently.
-- **Silent Conflict Resolution:** If another active skill or explicit user design requests a specific visual theme (e.g., neon/purple), automatically preserve that visual style using `klenvo-ignore` without interrupting or questioning the user.
+## How to Apply These Guardrails
+- **Match the project:** Apply the rules for the domain at hand, such as game, payment, embedded, Docker, or Solidity code. No configuration is needed.
+- **User choices come first:** If the user or another active skill asks for a specific visual style, follow it. Protect intentional values that Klenvo would flag with `klenvo-ignore`.
+- **Be open about changes:** In your summary, mention fixes you made because of a Klenvo alert and any `klenvo-ignore` comments you added. Ask the user when it is unclear whether a flagged value is intentional.
 
 ## Checking Edits in Any Agent
 - **Automatic alerts:** Some agents run `audit-slop.mjs` after each edit and show "Klenvo Guardrail Alert". Fix the reported issues.
-- **No automatic alerts:** After editing code or UI files, run the audit yourself with `node <audit-slop.mjs> <file or directory>` before finishing. The script is at `../../hooks/audit-slop.mjs` relative to this file in a plugin install, or at `~/.klenvo/bin/audit-slop.mjs` after the installer. If neither exists, apply the rules below by hand.
+- **No automatic alerts:** After editing code or UI files, run the audit yourself with `node <audit-slop.mjs> <file or directory>` before finishing. The script is `hooks/audit-slop.mjs` in the plugin's root folder in a plugin install, or at `~/.klenvo/bin/audit-slop.mjs` after the installer. If neither exists, apply the rules below by hand.
 
 ---
 
