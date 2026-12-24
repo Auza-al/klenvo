@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 - 2026-12-24
+
+### Fixed
+- The Claude manifest now points to the Klenvo icon, so the Claude directory can show it.
+
 ## 1.1.3 - 2026-12-16
 
 ### Changed

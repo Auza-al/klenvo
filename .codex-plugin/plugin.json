@@ -1,6 +1,6 @@
 {
   "name": "klenvo",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "description": "Checks each code edit for generic AI design patterns, hardcoded secrets, and common engineering mistakes. Runs locally with Node.js.",
   "author": {
     "name": "Klenvo"
